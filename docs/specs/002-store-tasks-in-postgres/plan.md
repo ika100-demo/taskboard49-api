@@ -26,6 +26,7 @@ tasks:
   covers: [AC-002.3, AC-002.6, AC-002.7]
   parallel_safe: true
   depends_on: [t2]
+  done: true
 - id: t4
   title: Replace the in-memory TaskStore with the Postgres store
   files: [src/taskboard49_api/tasks/__init__.py, src/taskboard49_api/tasks/store.py, src/taskboard49_api/tasks/api.py, tests/test_task_store.py]

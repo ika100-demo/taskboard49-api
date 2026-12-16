@@ -46,7 +46,6 @@ def proxy(database_url: str) -> Iterator[OutageProxy]:
 def outage_client(proxy: OutageProxy) -> Iterator[TestClient]:
     """In-process app whose database is reached through the cuttable proxy."""
     from taskboard49_api.db import Database, get_database
-
     from taskboard49_api.main import app
 
     db = Database(proxy.url)
