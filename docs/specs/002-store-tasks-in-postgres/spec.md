@@ -1,7 +1,7 @@
 ---
 spec_id: 002-store-tasks-in-postgres
 title: Store tasks in Postgres
-status: building
+status: done
 priority: P1
 shape: service-python
 parent: ika100-demo/taskboard49-gitops:001-persist-tasks-in-postgres
@@ -166,3 +166,4 @@ list line above is the read-only smoke for staging and prod.
 - 2026-12-16 created from the system plan, with its criteria (spec 147)
 - 2026-12-16 approved
 - 2026-12-16 building
+- 2026-12-16 done
