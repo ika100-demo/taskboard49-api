@@ -10,6 +10,7 @@ tasks:
     covers: []
     parallel_safe: true
     depends_on: []
+    done: true
   - id: t2
     title: Add the Postgres test harness (throwaway cluster, per-test database, service process)
     files: [tests/postgres_harness.py, tests/conftest.py, docs/project-notes.md]
