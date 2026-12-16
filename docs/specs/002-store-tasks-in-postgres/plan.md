@@ -2,33 +2,42 @@
 spec_id: 002-store-tasks-in-postgres
 shape: service-python
 spec_hash: 2a469b66b251
-summary: Tasks move from memory to Postgres (psycopg 3, per-request connections, self-migrating schema), 503 on outage, DB-aware readiness
+summary: Tasks move from memory to Postgres (psycopg 3, per-request connections, self-migrating schema), 503 on outage, DB-aware
+  readiness
 tasks:
-  - id: t1
-    title: Add psycopg and the devbox postgresql package
-    files: [pyproject.toml, uv.lock, devbox.json, devbox.lock]
-    covers: []
-    parallel_safe: true
-    depends_on: []
-    done: true
-  - id: t2
-    title: Add the Postgres test harness (throwaway cluster, per-test database, service process)
-    files: [tests/postgres_harness.py, tests/conftest.py, docs/project-notes.md]
-    covers: []
-    parallel_safe: true
-    depends_on: [t1]
-  - id: t3
-    title: Add the db package (connection, migrations) and wire 503 handler, lifespan and /ready
-    files: [src/taskboard49_api/db/__init__.py, src/taskboard49_api/db/connection.py, src/taskboard49_api/db/migrations.py, src/taskboard49_api/main.py, tests/test_db.py, docs/env-vars.md]
-    covers: [AC-002.3, AC-002.6, AC-002.7]
-    parallel_safe: true
-    depends_on: [t2]
-  - id: t4
-    title: Replace the in-memory TaskStore with the Postgres store
-    files: [src/taskboard49_api/tasks/__init__.py, src/taskboard49_api/tasks/store.py, src/taskboard49_api/tasks/api.py, tests/test_task_store.py]
-    covers: [AC-002.1, AC-002.2, AC-002.4, AC-002.5, AC-002.6, AC-002.7, AC-002.8]
-    parallel_safe: true
-    depends_on: [t3]
+- id: t1
+  title: Add psycopg and the devbox postgresql package
+  files: [pyproject.toml, uv.lock, devbox.json, devbox.lock]
+  covers: []
+  parallel_safe: true
+  depends_on: []
+  done: true
+- id: t2
+  title: Add the Postgres test harness (throwaway cluster, per-test database, service process)
+  files: [tests/postgres_harness.py, tests/conftest.py, docs/project-notes.md]
+  covers: []
+  parallel_safe: true
+  depends_on: [t1]
+- id: t3
+  title: Add the db package (connection, migrations) and wire 503 handler, lifespan and /ready
+  files: [src/taskboard49_api/db/__init__.py, src/taskboard49_api/db/connection.py, src/taskboard49_api/db/migrations.py,
+    src/taskboard49_api/main.py, tests/test_db.py, docs/env-vars.md]
+  covers: [AC-002.3, AC-002.6, AC-002.7]
+  parallel_safe: true
+  depends_on: [t2]
+- id: t4
+  title: Replace the in-memory TaskStore with the Postgres store
+  files: [src/taskboard49_api/tasks/__init__.py, src/taskboard49_api/tasks/store.py, src/taskboard49_api/tasks/api.py, tests/test_task_store.py]
+  covers: [AC-002.1, AC-002.2, AC-002.4, AC-002.5, AC-002.6, AC-002.7, AC-002.8]
+  parallel_safe: true
+  depends_on: [t3]
+- id: deps
+  title: 'Add the missing dependencies: fixture database_url'
+  files: [devbox.json, devbox.lock, pyproject.toml, uv.lock]
+  covers: []
+  parallel_safe: false
+  depends_on: []
+  added_by: red-check
 ---
 
 # Plan — 002 Store tasks in Postgres
@@ -110,3 +119,9 @@ The binding contract, the signatures and the test seam are in [design.md](design
 - Never retry on `DatabaseUnavailable`: let it propagate to the app handler (503).
 
 **Done when:** the acceptance tests for AC-002.1, AC-002.2, AC-002.4, AC-002.5, AC-002.6, AC-002.7 and AC-002.8 pass, plus the surviving spec 001 acceptance tests and `tests/test_contract.py`, all against Postgres. `devbox run quality` and `devbox run security` are clean.
+
+## deps — Add the missing dependencies
+
+The red check found these missing; add each to the dependency files only.
+
+- fixture database_url (tests: tests/test_postgres_acceptance.py::test_a_503_post_leaves_no_task_after_recovery, tests/test_postgres_acceptance.py::test_database_down_gives_503_within_3_seconds, tests/test_postgres_acceptance.py::test_invalid_due_date_gives_422_and_stores_nothing[15.01.2027], tests/test_postgres_acceptance.py::test_invalid_due_date_gives_422_and_stores_nothing[2027-01-15T10:00:00Z], tests/test_postgres_acceptance.py::test_invalid_due_date_gives_422_and_stores_nothing[2027-02-30], tests/test_postgres_acceptance.py::test_invalid_due_date_gives_422_and_stores_nothing[20270115], tests/test_postgres_acceptance.py::test_invalid_due_date_gives_422_and_stores_nothing[], tests/test_postgres_acceptance.py::test_invalid_due_date_gives_422_and_stores_nothing[not a date], tests/test_postgres_acceptance.py::test_invalid_title_gives_422_and_stores_nothing[body0-missing], tests/test_postgres_acceptance.py::test_invalid_title_gives_422_and_stores_nothing[body1-string_type], tests/test_postgres_acceptance.py::test_invalid_title_gives_422_and_stores_nothing[body2-string_type], tests/test_postgres_acceptance.py::test_invalid_title_gives_422_and_stores_nothing[body3-string_too_short], tests/test_postgres_acceptance.py::test_invalid_title_gives_422_and_stores_nothing[body4-string_too_short], tests/test_postgres_acceptance.py::test_invalid_title_gives_422_and_stores_nothing[body5-string_too_long], tests/test_postgres_acceptance.py::test_invalid_title_gives_422_and_stores_nothing[body6-string_too_long], tests/test_postgres_acceptance.py::test_list_is_empty_without_tasks, tests/test_postgres_acceptance.py::test_list_orders_by_recorded_creation_time_then_id, tests/test_postgres_acceptance.py::test_list_returns_created_tasks_oldest_first, tests/test_postgres_acceptance.py::test_ready_503_while_health_200_then_recovers, tests/test_postgres_acceptance.py::test_service_creates_schema_on_an_empty_database, tests/test_postgres_acceptance.py::test_service_process_recovers_without_restart, tests/test_postgres_acceptance.py::test_task_created_on_one_instance_is_listed_by_both, tests/test_postgres_acceptance.py::test_tasks_survive_a_process_restart, tests/test_postgres_acceptance.py::test_twenty_concurrent_posts_over_two_instances, tests/test_postgres_acceptance.py::test_two_instances_start_at_once_on_an_empty_database, tests/test_postgres_acceptance.py::test_valid_requests_keep_the_spec_001_fields)
