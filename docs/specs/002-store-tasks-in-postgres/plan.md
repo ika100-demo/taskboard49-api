@@ -18,6 +18,7 @@ tasks:
   covers: []
   parallel_safe: true
   depends_on: [t1]
+  done: true
 - id: t3
   title: Add the db package (connection, migrations) and wire 503 handler, lifespan and /ready
   files: [src/taskboard49_api/db/__init__.py, src/taskboard49_api/db/connection.py, src/taskboard49_api/db/migrations.py,
@@ -38,6 +39,7 @@ tasks:
   parallel_safe: false
   depends_on: []
   added_by: red-check
+  done: true
 ---
 
 # Plan — 002 Store tasks in Postgres
