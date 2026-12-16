@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture()
 def store() -> Iterator[Any]:
-    from taskboard49_api.tasks.api import get_task_store
+    from taskboard49_api.tasks.api import get_task_store  # noqa: I001
     from taskboard49_api.tasks.store import TaskStore
 
     from taskboard49_api.main import app
@@ -144,7 +144,7 @@ def test_past_due_date_accepted(tclient: TestClient) -> None:  # AC-001.5
 
 
 def test_restart_empties_tasks(store: Any) -> None:  # AC-001.6
-    from taskboard49_api.tasks.api import get_task_store
+    from taskboard49_api.tasks.api import get_task_store  # noqa: I001
     from taskboard49_api.tasks.store import TaskStore
 
     from taskboard49_api.main import app
