@@ -59,6 +59,8 @@ def outage_client(proxy: OutageProxy) -> Iterator[TestClient]:
 
 def _count_rows(url: str) -> int:
     with psycopg.connect(url, autocommit=True) as conn:
+        exists = conn.execute("SELECT to_regclass('public.tasks') IS NOT NULL").fetchone()
+        assert exists is not None and exists[0], "tasks table missing: service did not create it"
         row = conn.execute("SELECT count(*) FROM tasks").fetchone()
     assert row is not None
     return int(row[0])
@@ -122,6 +124,7 @@ def test_list_orders_by_recorded_creation_time_then_id(  # AC-002.2
         "2026-01-02 00:00:00+00",
         "2026-01-01 00:00:00+00",
     ]
+    _count_rows(database_url)  # asserts the service created the tasks table
     with psycopg.connect(database_url, autocommit=True) as conn:
         for (id_, title, due), stamp in zip(rows, stamps, strict=True):
             conn.execute(
