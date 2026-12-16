@@ -33,6 +33,7 @@ tasks:
   covers: [AC-002.1, AC-002.2, AC-002.4, AC-002.5, AC-002.6, AC-002.7, AC-002.8]
   parallel_safe: true
   depends_on: [t3]
+  done: true
 - id: deps
   title: 'Add the missing dependencies: fixture database_url'
   files: [devbox.json, devbox.lock, pyproject.toml, uv.lock]

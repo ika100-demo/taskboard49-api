@@ -5,16 +5,15 @@ from typing import Annotated
 import structlog
 from fastapi import APIRouter, Depends
 
+from taskboard49_api.db.connection import Database, get_database
 from taskboard49_api.tasks.schemas import Task, TaskCreate
 from taskboard49_api.tasks.store import TaskStore
 
 logger = structlog.get_logger(__name__)
 
-_store = TaskStore()
 
-
-def get_task_store() -> TaskStore:
-    return _store
+def get_task_store(db: Annotated[Database, Depends(get_database)]) -> TaskStore:
+    return TaskStore(db)
 
 
 router = APIRouter(tags=["tasks"])
