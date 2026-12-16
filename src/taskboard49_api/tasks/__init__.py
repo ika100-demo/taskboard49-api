@@ -1,1 +1,1 @@
-"""Task feature: schemas and in-memory store."""
+"""Task feature: schemas and Postgres store."""

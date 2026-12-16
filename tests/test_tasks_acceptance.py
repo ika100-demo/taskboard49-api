@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
 from typing import Any
 
 import pytest
@@ -10,22 +9,7 @@ from fastapi.testclient import TestClient
 
 
 @pytest.fixture()
-def store() -> Iterator[Any]:
-    from taskboard49_api.tasks.api import get_task_store  # noqa: I001
-    from taskboard49_api.tasks.store import TaskStore
-
-    from taskboard49_api.main import app
-
-    s = TaskStore()
-    app.dependency_overrides[get_task_store] = lambda: s
-    try:
-        yield s
-    finally:
-        app.dependency_overrides.clear()
-
-
-@pytest.fixture()
-def tclient(store: Any) -> TestClient:
+def tclient() -> TestClient:
     from taskboard49_api.main import app
 
     return TestClient(app)
@@ -72,23 +56,6 @@ def test_due_date_null_gives_null(tclient: TestClient) -> None:  # AC-001.2
     r = tclient.post("/tasks", json={"title": "Call Bob", "due_date": None})
     assert r.status_code == 201
     assert r.json()["due_date"] is None
-
-
-def test_list_empty(tclient: TestClient) -> None:  # AC-001.3
-    r = tclient.get("/tasks")
-    assert r.status_code == 200
-    assert r.json() == []
-
-
-def test_list_returns_created_tasks_oldest_first(tclient: TestClient) -> None:  # AC-001.3
-    created = [
-        tclient.post("/tasks", json={"title": t, "due_date": d}).json()
-        for t, d in [("first", "2027-01-15"), ("second", None), ("third", "2020-05-01")]
-    ]
-    r = tclient.get("/tasks")
-    assert r.status_code == 200
-    assert r.json() == created
-    assert [t["title"] for t in r.json()] == ["first", "second", "third"]
 
 
 @pytest.mark.parametrize(
@@ -141,20 +108,6 @@ def test_past_due_date_accepted(tclient: TestClient) -> None:  # AC-001.5
     r = tclient.post("/tasks", json={"title": "x", "due_date": "1999-12-31"})
     assert r.status_code == 201
     assert r.json()["due_date"] == "1999-12-31"
-
-
-def test_restart_empties_tasks(store: Any) -> None:  # AC-001.6
-    from taskboard49_api.tasks.api import get_task_store  # noqa: I001
-    from taskboard49_api.tasks.store import TaskStore
-
-    from taskboard49_api.main import app
-
-    c = TestClient(app)
-    assert c.post("/tasks", json={"title": "persist?"}).status_code == 201
-    assert len(c.get("/tasks").json()) == 1
-    fresh = TaskStore()
-    app.dependency_overrides[get_task_store] = lambda: fresh
-    assert c.get("/tasks").json() == []
 
 
 def test_health_still_ok(client: TestClient) -> None:  # AC-001.7

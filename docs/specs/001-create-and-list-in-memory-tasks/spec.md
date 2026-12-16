@@ -22,10 +22,10 @@ The Task API serves only `/health` and `/docs` today, so a client of taskboard49
 
 - **AC-001.1** Given the service, when a client sends `POST /tasks` with JSON `{"title": "Buy milk", "due_date": "2027-01-15"}`, then the response is `201` with JSON `{"id": <string>, "title": "Buy milk", "due_date": "2027-01-15"}`, where `id` is non-empty and differs from every other task's id. (smoke)
 - **AC-001.2** Given the service, when a client sends `POST /tasks` with JSON `{"title": "Call Bob"}` (no `due_date`) or with `"due_date": null`, then the response is `201` and the returned task has `"due_date": null`.
-- **AC-001.3** Given the service, when a client sends `GET /tasks`, then the response is `200` with a JSON array of every task created since the service started, each with `id`, `title` and `due_date` exactly as returned at creation, ordered oldest first; with no tasks created the array is `[]`. (smoke)
+- ~~**AC-001.3**~~ superseded by AC-002.2 on 2026-12-16: Given the service, when a client sends `GET /tasks`, then the response is `200` with a JSON array of every task created since the service started, each with `id`, `title` and `due_date` exactly as returned at creation, ordered oldest first; with no tasks created the array is `[]`. (smoke)
 - **AC-001.4** Given the service, when a client sends `POST /tasks` with the `title` missing, not a string, empty, only whitespace, or longer than 200 characters, then the response is `422` naming the `title` field, and no task is added to the list.
 - **AC-001.5** Given the service, when a client sends `POST /tasks` with a `due_date` that is not a calendar date in `YYYY-MM-DD` form (for example `"2027-02-30"`, `"15.01.2027"` or `"2027-01-15T10:00:00Z"`), then the response is `422` naming the `due_date` field, and no task is added to the list.
-- **AC-001.6** Given tasks were created, when the service restarts, then `GET /tasks` returns `[]`.
+- ~~**AC-001.6**~~ superseded by AC-002.1 on 2026-12-16: Given tasks were created, when the service restarts, then `GET /tasks` returns `[]`.
 - **AC-001.7** Given the service, when a client sends `GET /health`, then the response is still `200` as before this feature. (smoke) (guard)
 
 ## Non-goals
@@ -62,3 +62,5 @@ The Task API serves only `/health` and `/docs` today, so a client of taskboard49
 - 2026-12-16 approved
 - 2026-12-16 building
 - 2026-12-16 done
+- 2026-12-16 AC-001.6 superseded by AC-002.1
+- 2026-12-16 AC-001.3 superseded by AC-002.2

@@ -9,6 +9,12 @@ Configuration is read exclusively from environment variables. Defaults below are
 | `PORT` | `8080` | HTTP port the service listens on. |
 | `LOG_LEVEL` | `INFO` | Logging level. One of `DEBUG`, `INFO`, `WARNING`, `ERROR`. |
 
+## Database
+
+| Variable | Default | Description |
+|---|---|---|
+| `DATABASE_URL` | _(unset — every database call and `/ready` answer 503)_ | libpq URL of the Postgres database, e.g. `postgresql://host:5432/<db>`; injected by the gitops entry. The service creates its schema itself at start. |
+
 ## Observability
 
 | Variable | Default | Description |

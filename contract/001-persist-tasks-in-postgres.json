@@ -1,0 +1,62 @@
+{
+  "commit": "deb68276d8ab94be4a7901b38cbe800673ade1e2",
+  "errors": {
+    "body": {
+      "field": "loc",
+      "list": "detail",
+      "message": "msg",
+      "rule": "type"
+    },
+    "status": 422,
+    "unlisted": {
+      "message": "Tasks are unavailable right now. Please try again."
+    }
+  },
+  "gitops_app": "ika100-demo/taskboard49-gitops",
+  "plan_id": "001-persist-tasks-in-postgres",
+  "repo": "taskboard49-api",
+  "rules": [
+    {
+      "code": "string_too_long",
+      "consumers": [
+        "taskboard49-web"
+      ],
+      "endpoint": "POST /tasks",
+      "field": "title",
+      "id": "title-max",
+      "kind": "max_length",
+      "provider": "taskboard49-api",
+      "role": "provider",
+      "status": 422,
+      "value": 200
+    },
+    {
+      "code": "string_too_short",
+      "consumers": [
+        "taskboard49-web"
+      ],
+      "endpoint": "POST /tasks",
+      "field": "title",
+      "id": "title-min",
+      "kind": "min_length",
+      "provider": "taskboard49-api",
+      "role": "provider",
+      "status": 422,
+      "value": 1
+    },
+    {
+      "code": "missing",
+      "consumers": [
+        "taskboard49-web"
+      ],
+      "endpoint": "POST /tasks",
+      "field": "title",
+      "id": "title-required",
+      "kind": "required",
+      "provider": "taskboard49-api",
+      "role": "provider",
+      "status": 422,
+      "value": true
+    }
+  ]
+}
