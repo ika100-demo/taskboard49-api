@@ -1,7 +1,7 @@
 ---
 spec_id: 001-create-and-list-in-memory-tasks
 title: Create and list in-memory tasks
-status: building
+status: done
 priority: P1
 shape: service-python
 ---
@@ -61,3 +61,4 @@ The Task API serves only `/health` and `/docs` today, so a client of taskboard49
 - 2026-12-16 amended: access question answered (open without authentication in every environment for now); authentication made a non-goal
 - 2026-12-16 approved
 - 2026-12-16 building
+- 2026-12-16 done
